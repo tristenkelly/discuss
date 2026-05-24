@@ -1,7 +1,6 @@
 defmodule DiscussWeb.ChatLive.Index do
   use DiscussWeb, :live_view
 
-  alias Discuss.Chat
 
 def render(assigns) do
   ~H"""

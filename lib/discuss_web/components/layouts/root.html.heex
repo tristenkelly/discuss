@@ -35,7 +35,7 @@
     <!-- Top bar -->
     <ul class="menu menu-horizontal w-full relative z-10 flex items-center gap-4 px-4 sm:px-6 lg:px-8 justify-end">
       <%= if @current_scope do %>
-        <li><.link href={~p"/users/settings"}><strong>{@current_scope.user.username}</strong></.link></li>
+        <li><.link href={~p"/users/settings"}><strong>{@current_scope.user.username || @current_scope.user.email}</strong></.link></li>
         <li><.link href={~p"/users/log-out"} method="delete">Log out</.link></li>
         <li><.link href={~p"/posts"}>Posts</.link></li>
         <li><.link href={~p"/chat"}>Chat</.link></li>

@@ -35,3 +35,11 @@ discuss-*.tar
 npm-debug.log
 /assets/node_modules/
 
+
+# Additions
+node_modules/
+.elixir_ls/
+.vscode/
+package.json
+package-lock.json
+
