@@ -40,8 +40,8 @@ defmodule Discuss.Chat do
       [%Message{}, ...]
 
   """
-  def list_messages(%Scope{} = scope) do
-    Repo.all_by(Message, user_id: scope.user.id)
+  def list_messages(%Scope{} = scope, room_id) do
+    Repo.all_by(Message, user_id: scope.user.id, room_id: room_id)
     |> Repo.preload(:user)
   end
 
@@ -59,8 +59,8 @@ defmodule Discuss.Chat do
       ** (Ecto.NoResultsError)
 
   """
-  def get_message!(%Scope{} = scope, id) do
-    Repo.get_by!(Message, id: id, user_id: scope.user.id)
+  def get_message!(%Scope{} = scope, id, room_id) do
+    Repo.get_by!(Message, id: id, user_id: scope.user.id, room_id: room_id)
     |> Repo.preload(:user)
   end
 
@@ -76,10 +76,10 @@ defmodule Discuss.Chat do
       {:error, %Ecto.Changeset{}}
 
   """
-  def create_message(%Scope{} = scope, attrs) do
+  def create_message(%Scope{} = scope, room_id, attrs) do
     with {:ok, message = %Message{}} <-
            %Message{}
-           |> Message.changeset(attrs, scope)
+           |> Message.changeset(attrs, scope, room_id)
            |> Repo.insert() do
             message =
             message
@@ -102,12 +102,12 @@ defmodule Discuss.Chat do
       {:error, %Ecto.Changeset{}}
 
   """
-  def update_message(%Scope{} = scope, %Message{} = message, attrs) do
+  def update_message(%Scope{} = scope, %Message{} = message, attrs, room_id) do
     true = message.user_id == scope.user.id
 
     with {:ok, message = %Message{}} <-
            message
-           |> Message.changeset(attrs, scope)
+           |> Message.changeset(attrs, scope, room_id)
            |> Repo.update() do
       broadcast_message(scope, {:updated, message})
       {:ok, message}
@@ -145,9 +145,9 @@ defmodule Discuss.Chat do
       %Ecto.Changeset{data: %Message{}}
 
   """
-  def change_message(%Scope{} = scope, %Message{} = message, attrs \\ %{}) do
+  def change_message(%Scope{} = scope, %Message{} = message, attrs \\ %{}, room_id) do
     true = message.user_id == scope.user.id
 
-    Message.changeset(message, attrs, scope)
+    Message.changeset(message, attrs, scope, room_id)
   end
 end

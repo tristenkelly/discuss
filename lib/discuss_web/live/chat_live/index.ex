@@ -84,21 +84,23 @@ def render(assigns) do
 end
 
   def mount(_params, _session, socket) do
+    room = Discuss.ChatSpace.get_room!(socket.assigns.current_scope, 1)
     if connected?(socket) do
-      DiscussWeb.Chat.ChatPubSub.subscribe()
+      DiscussWeb.Chat.ChatPubSub.subscribe(room.id)
 
       user = socket.assigns.current_scope.user
 
-      DiscussWeb.Presence.track(self(), "room:general", user.username, %{
+      DiscussWeb.Presence.track(self(), "#{room.title}", user.username, %{
         joined_at: DateTime.utc_now()
       })
     end
 
-    presences = DiscussWeb.Presence.list("room:general")
-    messages = Discuss.Chat.list_messages(socket.assigns.current_scope)
+    presences = DiscussWeb.Presence.list("#{room.title}")
+    messages = Discuss.Chat.list_messages(socket.assigns.current_scope, room.id)
 
     socket =
       socket
+      |> assign(:room, room)
       |> assign(:messages, [])
       |> assign(:input, "")
       |> assign(:users, Map.keys(presences))
@@ -108,17 +110,20 @@ end
   end
 
 def handle_event("send", %{"msg" => msg}, socket) do
+  scope = socket.assigns.current_scope
+  room = socket.assigns.room
   temp = %{
     id: System.unique_integer([:positive]),
     content: msg,
-    user: socket.assigns.current_scope.user
+    user: socket.assigns.current_scope.user,
+    room_id: room
   }
 
   socket =
     stream_insert(socket, :messages, temp)
 
   Task.start(fn ->
-    Discuss.Chat.create_message(socket.assigns.current_scope, %{"content" => msg})
+    Discuss.Chat.create_message(scope, room.id, %{"content" => msg})
   end)
 
   {:noreply, socket}
@@ -136,7 +141,8 @@ def handle_info({:new_msg, user, msg}, socket) do
 end
 
   def handle_info(%{event: "presence_diff"}, socket) do
-    presences = DiscussWeb.Presence.list("room:general")
+    room = socket.assigns.room
+    presences = DiscussWeb.Presence.list("#{room.title}")
     {:noreply, assign(socket, :users, Map.keys(presences))}
   end
 end
