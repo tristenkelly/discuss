@@ -61,6 +61,7 @@ defmodule DiscussWeb.Router do
       live "/posts/:id/edit", PostLive.Form, :edit
 
       live "/chat", ChatLive.Index, :index
+      live "/chat/:id", ChatLive.Channels, :channels
     end
 
     post "/users/update-password", UserSessionController, :update_password

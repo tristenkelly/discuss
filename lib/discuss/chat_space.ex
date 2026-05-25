@@ -42,6 +42,7 @@ defmodule Discuss.ChatSpace do
   """
   def list_rooms(%Scope{} = scope) do
     Repo.all_by(Room, user_id: scope.user.id)
+    |> Repo.preload(:user)
   end
 
   @doc """
@@ -60,6 +61,7 @@ defmodule Discuss.ChatSpace do
   """
   def get_room!(%Scope{} = scope, id) do
     Repo.get_by!(Room, id: id, user_id: scope.user.id)
+    |> Repo.preload(:user)
   end
 
   @doc """

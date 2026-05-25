@@ -7,13 +7,15 @@ defmodule Discuss.ChatFixtures do
   @doc """
   Generate a message.
   """
-  def message_fixture(scope, attrs \\ %{}, room_id) do
+  def message_fixture(scope, room_id, attrs \\ %{}) do
     attrs =
       Enum.into(attrs, %{
         content: "some content"
       })
 
-    {:ok, message} = Discuss.Chat.create_message(scope, attrs, room_id)
+    {:ok, message} =
+      Discuss.Chat.create_message(scope, room_id, attrs)
+
     message
   end
 end
