@@ -73,13 +73,13 @@ defmodule DiscussWeb.ChatLive.Index do
                 </div>
 
                 <div class="text-sm text-gray-400">
-                  Joined recently
+                  Joined <%= Calendar.strftime(message.user.inserted_at, "%b %d, %Y") %>
                 </div>
               </div>
             </div>
 
             <div class="mt-3 text-sm text-gray-300">
-              Some user bio or status here
+              <!--Some user bio or status here-->
             </div>
           </div>
         </div>
@@ -99,7 +99,7 @@ defmodule DiscussWeb.ChatLive.Index do
             type="text"
             name="msg"
             autocomplete="off"
-            placeholder={"Message #" <> @room.title}
+            placeholder={"Send a message to ##{@room.title}..."}
             class="flex-1 bg-gray-800 text-white px-4 py-2 rounded-md outline-none focus:ring-2 focus:ring-indigo-500"
           />
 

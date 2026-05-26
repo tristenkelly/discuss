@@ -304,4 +304,10 @@ defmodule Discuss.Accounts do
   def change_user_username(user, attrs \\ %{}) do
     User.username_changeset(user, attrs)
   end
+
+  def list_users_by_id(ids) do
+    User
+    |> where([u], u.id in ^ids)
+    |> Repo.all()
+  end
 end
