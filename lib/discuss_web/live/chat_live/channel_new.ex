@@ -35,26 +35,29 @@ alias Discuss.ChatSpace.Room
   defp return_to(_), do: "index"
 
   defp apply_action(socket, :edit, %{"id" => id}) do
-    room = Discuss.ChatSpace.get_room!(socket.assigns.current_scope, id)
+    scope = socket.assigns.current_scope
+    room = Discuss.ChatSpace.get_room!(scope, id)
 
     socket
     |> assign(:page_title, "Edit Channel")
     |> assign(:room, room)
-    |> assign(:form, to_form(Discuss.ChatSpace.change_room(socket.assigns.current_scope, room)))
+    |> assign(:form, to_form(Discuss.ChatSpace.change_room(scope, room)))
   end
 
   defp apply_action(socket, :new, _params) do
-    room = %Room{user_id: socket.assigns.current_scope.user.id}
+    scope = socket.assigns.current_scope
+    room = %Room{user_id: scope.user.id}
 
     socket
     |> assign(:page_title, "New Channel")
     |> assign(:room, room)
-    |> assign(:form, to_form(Discuss.ChatSpace.change_room(socket.assigns.current_scope, room)))
+    |> assign(:form, to_form(Discuss.ChatSpace.change_room(scope, room)))
   end
 
   @impl true
   def handle_event("validate", %{"room" => room_params}, socket) do
-    changeset = Discuss.ChatSpace.change_room(socket.assigns.current_scope, socket.assigns.room, room_params)
+    scope = socket.assigns.current_scope
+    changeset = Discuss.ChatSpace.change_room(scope, socket.assigns.room, room_params)
     {:noreply, assign(socket, form: to_form(changeset, action: :validate))}
   end
 
@@ -63,13 +66,14 @@ alias Discuss.ChatSpace.Room
   end
 
   defp save_room(socket, :edit, room_params) do
-    case Discuss.ChatSpace.update_room(socket.assigns.current_scope, socket.assigns.room, room_params) do
+    scope = socket.assigns.current_scope
+    case Discuss.ChatSpace.update_room(scope, socket.assigns.room, room_params) do
       {:ok, room} ->
         {:noreply,
          socket
          |> put_flash(:info, "Room updated successfully")
          |> push_navigate(
-           to: return_path(socket.assigns.current_scope, socket.assigns.return_to, room)
+           to: return_path(scope, socket.assigns.return_to, room)
          )}
 
       {:error, %Ecto.Changeset{} = changeset} ->
@@ -78,13 +82,14 @@ alias Discuss.ChatSpace.Room
   end
 
   defp save_room(socket, :new, room_params) do
-    case Discuss.ChatSpace.create_room(socket.assigns.current_scope, room_params) do
+    scope = socket.assigns.current_scope
+    case Discuss.ChatSpace.create_room(scope, room_params) do
       {:ok, room} ->
         {:noreply,
          socket
          |> put_flash(:info, "Channel created successfully")
          |> push_navigate(
-           to: return_path(socket.assigns.current_scope, socket.assigns.return_to, room)
+           to: return_path(scope, socket.assigns.return_to, room)
          )}
 
       {:error, %Ecto.Changeset{} = changeset} ->

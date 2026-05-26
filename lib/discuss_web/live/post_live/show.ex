@@ -31,15 +31,16 @@ defmodule DiscussWeb.PostLive.Show do
 
   @impl true
   def mount(%{"id" => id}, _session, socket) do
+    scope = socket.assigns.current_scope
     if connected?(socket) do
-      Blog.subscribe_posts(socket.assigns.current_scope)
+      Blog.subscribe_posts(scope)
     end
 
     {:ok,
      socket
      |> assign(:page_title, "Show Post")
-     |> assign(:post, Blog.get_post!(socket.assigns.current_scope, id))
-     |> assign(:user, socket.assigns.current_scope.user)}
+     |> assign(:post, Blog.get_post!(scope, id))
+     |> assign(:user, scope.user)}
   end
 
   @impl true

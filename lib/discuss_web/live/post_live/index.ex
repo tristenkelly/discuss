@@ -55,20 +55,22 @@ defmodule DiscussWeb.PostLive.Index do
 
   @impl true
   def mount(_params, _session, socket) do
+    scope = socket.assigns.current_scope
     if connected?(socket) do
-      Blog.subscribe_posts(socket.assigns.current_scope)
+      Blog.subscribe_posts(scope)
     end
 
     {:ok,
      socket
      |> assign(:page_title, "Listing Posts")
-     |> stream(:posts, list_posts(socket.assigns.current_scope))}
+     |> stream(:posts, list_posts(scope))}
   end
 
   @impl true
   def handle_event("delete", %{"id" => id}, socket) do
-    post = Blog.get_post!(socket.assigns.current_scope, id)
-    {:ok, _} = Blog.delete_post(socket.assigns.current_scope, post)
+    scope = socket.assigns.current_scope
+    post = Blog.get_post!(socket.assigns.scope, id)
+    {:ok, _} = Blog.delete_post(scope, post)
 
     {:noreply, stream_delete(socket, :posts, post)}
   end

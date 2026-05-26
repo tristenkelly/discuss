@@ -42,21 +42,55 @@ defmodule DiscussWeb.ChatLive.Channels do
           phx-update="stream"
           class="flex-1 overflow-y-auto px-4 py-4 space-y-3 bg-gray-950"
         >
-          <div :for={{id, message} <- @streams.messages}
-               id={id}
-               class="flex flex-col">
+      <div :for={{id, message} <- @streams.messages}
+          id={id}
+          class="flex flex-col">
 
-            <div class="flex items-baseline space-x-2">
-              <span class="font-semibold text-indigo-400">
-                <%= message.user.username || "unknown" %>
-              </span>
+      <div class="flex items-baseline space-x-2">
+        <div class="relative group inline-block">
+          <span class="font-semibold text-indigo-400 cursor-pointer">
+            <%= message.user.username || "unknown" %>
+          </span>
+
+          <!-- Hover Card -->
+          <div class="
+            invisible opacity-0
+            group-hover:visible group-hover:opacity-100
+            transition-all duration-150
+            absolute left-0 top-7 z-50
+            w-64
+            rounded-xl border border-gray-700
+            bg-gray-900 shadow-2xl
+            p-4
+          ">
+            <div class="flex items-center space-x-3">
+              <div class="w-12 h-12 rounded-full bg-indigo-500 flex items-center justify-center font-bold">
+                <%= String.first(message.user.username || "?") %>
+              </div>
+
+              <div>
+                <div class="font-semibold text-white">
+                  <%= message.user.username %>
+                </div>
+
+                <div class="text-sm text-gray-400">
+                  Joined recently
+                </div>
+              </div>
             </div>
 
-            <div class="text-gray-200 pl-0.5">
-              <%= message.content %>
+            <div class="mt-3 text-sm text-gray-300">
+              Some user bio or status here
             </div>
           </div>
         </div>
+      </div>
+
+      <div class="text-gray-200 pl-0.5">
+        <%= message.content %>
+      </div>
+    </div>
+    </div>
 
         <!-- INPUT -->
         <form phx-submit="send"
@@ -98,11 +132,12 @@ defmodule DiscussWeb.ChatLive.Channels do
 
 @impl true
 def mount(%{"id" => room_id}, _session, socket) do
-    room = Discuss.ChatSpace.get_room!(socket.assigns.current_scope, room_id)
+    scope = socket.assigns.current_scope
+    room = Discuss.ChatSpace.get_room!(scope, room_id)
     if connected?(socket) do
       DiscussWeb.Chat.ChatPubSub.subscribe(room.id)
 
-      user = socket.assigns.current_scope.user
+      user = scope.user
 
       DiscussWeb.Presence.track(self(), "#{room.title}", user.username, %{
         joined_at: DateTime.utc_now()
@@ -110,8 +145,8 @@ def mount(%{"id" => room_id}, _session, socket) do
     end
 
     presences = DiscussWeb.Presence.list("#{room.title}")
-    messages = Discuss.Chat.list_messages(socket.assigns.current_scope, room.id)
-    rooms = Discuss.ChatSpace.list_rooms(socket.assigns.current_scope)
+    messages = Discuss.Chat.list_messages(scope, room.id)
+    rooms = Discuss.ChatSpace.list_rooms(scope)
 
     socket =
       socket
@@ -132,7 +167,7 @@ def mount(%{"id" => room_id}, _session, socket) do
   temp = %{
     id: System.unique_integer([:positive]),
     content: msg,
-    user: socket.assigns.current_scope.user,
+    user: scope.user,
     room_id: room
   }
 

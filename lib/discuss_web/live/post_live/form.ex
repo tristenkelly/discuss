@@ -38,25 +38,28 @@ defmodule DiscussWeb.PostLive.Form do
 
   defp apply_action(socket, :edit, %{"id" => id}) do
     post = Blog.get_post!(socket.assigns.current_scope, id)
+    scope = socket.assigns.current_scope
 
     socket
     |> assign(:page_title, "Edit Post")
     |> assign(:post, post)
-    |> assign(:form, to_form(Blog.change_post(socket.assigns.current_scope, post)))
+    |> assign(:form, to_form(Blog.change_post(scope, post)))
   end
 
   defp apply_action(socket, :new, _params) do
     post = %Post{user_id: socket.assigns.current_scope.user.id}
+    scope = socket.assigns.current_scope
 
     socket
     |> assign(:page_title, "New Post")
     |> assign(:post, post)
-    |> assign(:form, to_form(Blog.change_post(socket.assigns.current_scope, post)))
+    |> assign(:form, to_form(Blog.change_post(scope, post)))
   end
 
   @impl true
   def handle_event("validate", %{"post" => post_params}, socket) do
-    changeset = Blog.change_post(socket.assigns.current_scope, socket.assigns.post, post_params)
+    scope = socket.assigns.current_scope
+    changeset = Blog.change_post(scope, socket.assigns.post, post_params)
     {:noreply, assign(socket, form: to_form(changeset, action: :validate))}
   end
 
@@ -65,13 +68,14 @@ defmodule DiscussWeb.PostLive.Form do
   end
 
   defp save_post(socket, :edit, post_params) do
+    scope = socket.assigns.current_scope
     case Blog.update_post(socket.assigns.current_scope, socket.assigns.post, post_params) do
       {:ok, post} ->
         {:noreply,
          socket
          |> put_flash(:info, "Post updated successfully")
          |> push_navigate(
-           to: return_path(socket.assigns.current_scope, socket.assigns.return_to, post)
+           to: return_path(scope, socket.assigns.return_to, post)
          )}
 
       {:error, %Ecto.Changeset{} = changeset} ->
@@ -80,13 +84,14 @@ defmodule DiscussWeb.PostLive.Form do
   end
 
   defp save_post(socket, :new, post_params) do
+    scope = socket.assigns.current_scope
     case Blog.create_post(socket.assigns.current_scope, post_params) do
       {:ok, post} ->
         {:noreply,
          socket
          |> put_flash(:info, "Post created successfully")
          |> push_navigate(
-           to: return_path(socket.assigns.current_scope, socket.assigns.return_to, post)
+           to: return_path(scope, socket.assigns.return_to, post)
          )}
 
       {:error, %Ecto.Changeset{} = changeset} ->
